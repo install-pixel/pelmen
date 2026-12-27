@@ -24,24 +24,27 @@ android {
         versionName = (project.findProperty("pelmenVersionName") as String?) ?: "1.0"
     }
 
+    // Справжній ключ — лише із секретів GitHub; без нього (локальна збірка) — тестовий.
+    val releaseStore = System.getenv("RELEASE_STORE_FILE")?.takeIf { it.isNotBlank() && file(it).exists() }
     signingConfigs {
-        create("release") {
-            // Ключ підпису гри. Однаковий для всіх версій — тому оновлення ставляться поверх старої
-            // версії і прогрес не губиться.
-            storeFile = rootProject.file("keystore/pelmen-release.jks")
-            storePassword = System.getenv("PELMEN_STORE_PASSWORD") ?: "pelmen-kitchen-2026"
-            keyAlias = "pelmen"
-            keyPassword = System.getenv("PELMEN_KEY_PASSWORD") ?: "pelmen-kitchen-2026"
+        if (releaseStore != null) {
+            create("release") {
+                storeFile = file(releaseStore)
+                storePassword = System.getenv("RELEASE_STORE_PASSWORD")
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+            }
         }
     }
+    val signing = signingConfigs.getByName(if (releaseStore != null) "release" else "debug")
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signing
         }
         debug {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signing
         }
     }
 

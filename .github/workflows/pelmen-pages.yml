@@ -4,7 +4,7 @@ name: Пельмень — публікація гри
 
 on:
   push:
-    branches: [master]
+    branches: [main]
     paths:
       - 'pelmen-game/**'
       - '.github/workflows/pelmen-pages.yml'

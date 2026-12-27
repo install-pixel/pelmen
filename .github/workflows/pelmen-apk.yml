@@ -2,14 +2,11 @@
 # - push у гілку гри або в master (зміни в грі чи оболонці) → тестовий APK у «Artifacts»;
 # - тег pelmen-v* або коміт із позначкою [release] → реліз на сторінці Releases з готовим APK
 #   (номер версії береться з pelmen-android/version.txt).
-# Складський застосунок (release.yml, теги v*) це не зачіпає.
 name: Пельмень — збірка APK
 
 on:
   push:
-    branches:
-      - master
-      - 'claude/single-file-offline-game-u59mmw'
+    branches: [main]
     tags:
       - 'pelmen-v*'
     paths:
@@ -51,14 +48,30 @@ jobs:
           fi
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
-          echo "code=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
+          echo "code=$((1000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
 
       - name: Підкласти гру в застосунок
         run: |
           mkdir -p pelmen-android/app/src/main/assets
           cp pelmen-game/pelmen.html pelmen-android/app/src/main/assets/index.html
 
+      # Справжній ключ підпису — із секретів репозиторію. Без нього збірка зупиняється, щоб не вийшов APK з іншим підписом.
+      - name: Release signing key
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$RELEASE_KEYSTORE_BASE64" ]; then
+            echo "::error::Немає секрету RELEASE_KEYSTORE_BASE64 — нема чим підписати"
+            exit 1
+          fi
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "RELEASE_STORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
       - name: Зібрати APK
+        env:
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         working-directory: pelmen-android
         run: gradle assembleRelease --no-daemon --stacktrace -PpelmenVersionName=${{ steps.ver.outputs.name }} -PpelmenVersionCode=${{ steps.ver.outputs.code }}
 

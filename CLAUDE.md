@@ -3,14 +3,13 @@
 Спілкування з користувачем — **українською**. Користувач не хоче нічого робити руками (створювати репо, секрети, налаштування) — роби сам або пропонуй варіант без його дій.
 
 ## Що в репозиторії
-- Корінь (`lib/`, `android/`, `ios/`, `pubspec.yaml`, `.github/workflows/release.yml`, теги `v*`) — **окремий Flutter-застосунок WMS Sklado. Не чіпати.**
 - `pelmen-game/` — гра **«Пельмень: Втеча від виделки»**: усе в одному файлі `pelmen.html` (canvas + JS, офлайн, без залежностей). `PLAN.md` — детальний план/історія етапів.
 - `pelmen-android/` — Android-оболонка (Kotlin, WebView, `com.installpixel.pelmen`), відкриває `file:///android_asset/index.html` (копія `pelmen.html`).
-- Робоча гілка: `claude/single-file-offline-game-u59mmw`. У `master` ще не зливалось.
+- Репозиторій `install-pixel/pelmen`, робоча гілка: `main`.
 
 ## Стан (зроблено)
 - Етапи 1–5 з `PLAN.md` готові: 3 доріжки (свайп ↑/↓, тап — центр), 100 рівнів (10 світів × 10), 7 особливих перешкод, 5 бонусів, «Ледь не», події (сметанний дощ, навала виделок, суперпельмень, «Мама прийшла»), боси на кожному x-10 (виделка, тесак, сковорода, качалка, терка, мікрохвильовка, …, фінал — шеф-кухар), 15 досягнень, 7 скінів, музика (Web Audio), навчання, вібрація, екран привітання, фішки світів.
-- **Реліз APK `pelmen-v1.0`** опубліковано: https://github.com/install-pixel/install-pixell/releases/tag/pelmen-v1.0
+- **Реліз APK `pelmen-v1.0`** опубліковано: https://github.com/install-pixel/pelmen/releases/tag/pelmen-v1.0
 - PWA-файли (`manifest.webmanifest`, `sw.js`, іконки) + workflow `pelmen-pages.yml` (публікує на GitHub Pages лише з `master`).
 
 ## У роботі / чекає
